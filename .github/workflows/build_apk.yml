@@ -23,6 +23,21 @@ jobs:
         with:
           channel: 'stable'
 
+      - name: Upgrade Gradle & Android Gradle Plugin
+        run: |
+          if [ -f android/gradle/wrapper/gradle-wrapper.properties ]; then
+            sed -i 's/gradle-[0-9.]*-all.zip/gradle-8.7-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+            sed -i 's/gradle-[0-9.]*-bin.zip/gradle-8.7-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          fi
+          if [ -f android/settings.gradle ]; then
+            sed -i -E 's/id "com.android.application" version "[0-9.]+"/id "com.android.application" version "8.6.0"/g' android/settings.gradle
+            sed -i -E 's/id "org.jetbrains.kotlin.android" version "[0-9.]+"/id "org.jetbrains.kotlin.android" version "2.0.20"/g' android/settings.gradle
+          fi
+          if [ -f android/settings.gradle.kts ]; then
+            sed -i -E 's/id\("com.android.application"\) version "[0-9.]+"/id("com.android.application") version "8.6.0"/g' android/settings.gradle.kts
+            sed -i -E 's/id\("org.jetbrains.kotlin.android"\) version "[0-9.]+"/id("org.jetbrains.kotlin.android") version "2.0.20"/g' android/settings.gradle.kts
+          fi
+
       - name: Generate Dummy google-services.json if Missing
         run: |
           if [ ! -f android/app/google-services.json ]; then
@@ -65,3 +80,4 @@ jobs:
         with:
           name: voice-chat-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+
